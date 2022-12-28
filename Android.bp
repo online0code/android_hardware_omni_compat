@@ -223,7 +223,24 @@ cc_library_shared {
 cc_defaults {
     name: "libgui_shim_defaults",
     shared_libs: ["libutils"],
-    srcs: ["libgui/gui_shim.cpp"],
+    srcs: [
+        "libgui/GraphicBufferProducer.cpp",
+        "libgui/SurfaceComposerClient.cpp",
+    ],
+}
+
+cc_library {
+    name: "libbase_shim",
+    shared_libs: ["libbase"],
+    srcs: ["libbase/logging.cpp"],
+    vendor: true
+}
+
+cc_library {
+    name: "libcamera_metadata_shim",
+    shared_libs: ["libcamera_metadata"],
+    srcs: ["libcamera_metadata/camera_metadata.cpp"],
+    vendor: true
 }
 
 cc_library {
@@ -235,7 +252,7 @@ cc_library {
         "libcutils/strdup16to8.cpp",
         "libcutils/strdup8to16.cpp",
     ],
-    vendor: true,
+    vendor_available: true,
 }
 
 cc_library {
@@ -265,8 +282,26 @@ cc_library {
 }
 
 cc_library_shared {
+    name: "libpiex_shim",
+    shared_libs: ["libpiex"],
+    srcs: ["libpiex/piex_shim.cpp"],
+    vendor: true,
+}
+
+cc_library_shared {
     name: "libui_shim",
     shared_libs: ["libui"],
-    srcs: ["libui/GraphicBuffer.cpp"],
-    compile_multilib: "64",
+    srcs: [
+        "libui/Fence.cpp",
+        "libui/GraphicBuffer.cpp",
+    ],
+    vendor_available: true,
+}
+
+cc_library {
+    name: "libip_checksum_shim",
+    whole_static_libs: [
+        "libip_checksum",
+    ],
+    vendor_available: true,
 }
