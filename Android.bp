@@ -1,5 +1,5 @@
 //
-// Copyright (C) 2022 The LineageOS Project
+// Copyright (C) 2022-2023 The LineageOS Project
 //
 // SPDX-License-Identifier: Apache-2.0
 //
@@ -201,6 +201,30 @@ cc_library_shared {
 }
 
 cc_library_shared {
+    name: "android.hardware.gnss@1.0_types",
+    srcs: ["interfaces/gnss/1.0/types.cpp"],
+    shared_libs: ["android.hardware.gnss@1.0"],
+    system_ext_specific: true,
+    vendor_available: true,
+}
+
+cc_library_shared {
+    name: "android.hardware.graphics.common@1.0_types",
+    srcs: ["interfaces/graphics/common/1.0/types.cpp"],
+    shared_libs: ["android.hardware.graphics.common@1.0"],
+    system_ext_specific: true,
+    vendor_available: true,
+}
+
+cc_library_shared {
+    name: "android.hardware.radio@1.0_types",
+    srcs: ["interfaces/radio/1.0/types.cpp"],
+    shared_libs: ["android.hardware.radio@1.0"],
+    system_ext_specific: true,
+    vendor_available: true,
+}
+
+cc_library_shared {
     name: "android.hidl.base@1.0",
     shared_libs: ["libhidlbase"],
     system_ext_specific: true,
@@ -232,7 +256,36 @@ cc_defaults {
 cc_library {
     name: "libbase_shim",
     shared_libs: ["libbase"],
-    srcs: ["libbase/logging.cpp"],
+    srcs: [
+        "libbase/logging.cpp",
+        "libbase/strings.cpp",
+    ],
+    vendor: true
+}
+
+cc_library {
+    name: "libbinder_shim",
+    shared_libs: ["libbinder", "libutils"],
+    srcs: [
+        "libbinder/IServiceManager.cpp",
+        "libbinder/PermissionCache.cpp",
+    ],
+    vendor: true
+}
+
+cc_library {
+    name: "libc_mutexdestroy_shim",
+    shared_libs: ["libc"],
+    srcs: ["libc/pthread_mutex_destroy.cpp"],
+    sanitize: { never: true },
+    stl: "none",
+    vendor: true
+}
+
+cc_library {
+    name: "libc_pthreadts_shim",
+    shared_libs: ["libc"],
+    srcs: ["libc/pthread_cond_timedwait.cpp"],
     vendor: true
 }
 
@@ -263,6 +316,14 @@ cc_library {
 }
 
 cc_library {
+    name: "libhidlbase_shim",
+    srcs: ["libhidlbase/gBnsConstructorMap.cpp"],
+    shared_libs: ["libhidlbase"],
+    compile_multilib: "both",
+    vendor: true,
+}
+
+cc_library {
     name: "libmemset_shim",
     target: {
         android_arm: {
@@ -289,12 +350,39 @@ cc_library_shared {
 }
 
 cc_library_shared {
+    name: "libprotobuf-cpp-lite-3.9.1-vendorcompat",
+    stem: "libprotobuf-cpp-lite-3.9.1",
+    target: {
+        android_arm: {
+            shared_libs: ["libprotobuf-cpp-full-3.9.1-vendorcompat"],
+        },
+        android_arm64: {
+            shared_libs: ["libprotobuf-cpp-full-3.9.1-vendorcompat"],
+        },
+    },
+    vendor: true,
+}
+
+cc_library_shared {
     name: "libui_shim",
-    shared_libs: ["libui"],
+    shared_libs: [
+        "libui",
+        "libutils",
+    ],
     srcs: [
         "libui/Fence.cpp",
         "libui/GraphicBuffer.cpp",
+        "libui/GraphicBufferMapper.cpp",
     ],
+    system_ext_specific: true,
+    vendor_available: true,
+}
+
+cc_library_shared {
+    name: "libutils_shim",
+    shared_libs: ["libutils"],
+    srcs: ["libutils/String16.cpp"],
+    system_ext_specific: true,
     vendor_available: true,
 }
 
@@ -304,4 +392,71 @@ cc_library {
         "libip_checksum",
     ],
     vendor_available: true,
+}
+
+cc_library_shared {
+    name: "libsensor_vendor",
+    srcs: [
+        "libsensor/Sensor.cpp",
+        "libsensor/SensorEventQueue.cpp",
+        "libsensor/SensorManager.cpp",
+    ],
+    shared_libs: [
+        "libsensorndkbridge",
+        "libutils",
+    ],
+    vendor: true,
+}
+
+cc_library_shared {
+    name: "libtinyxml2_shim",
+    srcs: ["libtinyxml2/XMLDocument.cpp"],
+    shared_libs: ["libtinyxml2"],
+    system_ext_specific: true,
+    vendor_available: true,
+}
+
+cc_library_shared {
+    name: "libcomparetf2_shim",
+    srcs: ["libcomparetf2/comparetf2.c"],
+    compile_multilib: "64",
+    vendor: true,
+}
+
+cc_prebuilt_library_shared {
+    name: "libprotobuf-cpp-full-vendorcompat",
+    stem: "libprotobuf-cpp-full",
+    vendor: true,
+    strip: {
+        none: true,
+    },
+    target: {
+        android_arm: {
+            srcs: ["vndk/v29/arm/libprotobuf-cpp-full.so"],
+        },
+        android_arm64: {
+            srcs: ["vndk/v29/arm64/libprotobuf-cpp-full.so"],
+        },
+    },
+    compile_multilib: "both",
+    check_elf_files: false,
+}
+
+cc_prebuilt_library_shared {
+    name: "libprotobuf-cpp-lite-vendorcompat",
+    stem: "libprotobuf-cpp-lite",
+    vendor: true,
+    strip: {
+        none: true,
+    },
+    target: {
+        android_arm: {
+            srcs: ["vndk/v29/arm/libprotobuf-cpp-lite.so"],
+        },
+        android_arm64: {
+            srcs: ["vndk/v29/arm64/libprotobuf-cpp-lite.so"],
+        },
+    },
+    compile_multilib: "both",
+    check_elf_files: false,
 }
